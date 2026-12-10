@@ -1,0 +1,1366 @@
+{
+ "night": "burst",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    21,
+    16,
+    12,
+    28,
+    24,
+    8,
+    7,
+    14,
+    13,
+    17,
+    11,
+    27,
+    31,
+    23,
+    18,
+    29,
+    3,
+    15,
+    20,
+    4,
+    19,
+    30,
+    6,
+    26,
+    9,
+    10,
+    25,
+    2,
+    5,
+    22
+   ]
+  }
+ ],
+ "stagger_ms": 2,
+ "note": "30 concurrent transfers: exactly 20 APPROVE, 10 INSUFFICIENT_FUNDS",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T03:30:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "B-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-0",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:15+06:00",
+    "received_at": "2026-12-10T22:40:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 90000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:30+06:00",
+    "received_at": "2026-12-10T22:40:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 85000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:45+06:00",
+    "received_at": "2026-12-10T22:40:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 80000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "received_at": "2026-12-10T22:41:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-4",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 75000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:15+06:00",
+    "received_at": "2026-12-10T22:41:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 70000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:30+06:00",
+    "received_at": "2026-12-10T22:41:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-6",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 65000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:45+06:00",
+    "received_at": "2026-12-10T22:41:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-7",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 60000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:42:00+06:00",
+    "received_at": "2026-12-10T22:42:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-8",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 55000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:42:15+06:00",
+    "received_at": "2026-12-10T22:42:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 50000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:42:30+06:00",
+    "received_at": "2026-12-10T22:42:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-10",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 45000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 13,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:42:45+06:00",
+    "received_at": "2026-12-10T22:42:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-11",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:43:00+06:00",
+    "received_at": "2026-12-10T22:43:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 35000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 15,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:43:15+06:00",
+    "received_at": "2026-12-10T22:43:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 30000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 16,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:43:30+06:00",
+    "received_at": "2026-12-10T22:43:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-14",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 25000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 17,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:43:45+06:00",
+    "received_at": "2026-12-10T22:43:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-15",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 20000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 18,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:44:00+06:00",
+    "received_at": "2026-12-10T22:44:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-16",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 15000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 19,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:44:15+06:00",
+    "received_at": "2026-12-10T22:44:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-17",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 20,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:44:30+06:00",
+    "received_at": "2026-12-10T22:44:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-18",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 21,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:44:45+06:00",
+    "received_at": "2026-12-10T22:44:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-19",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 22,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-20",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 23,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:45:15+06:00",
+    "received_at": "2026-12-10T22:45:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-21",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 24,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:45:30+06:00",
+    "received_at": "2026-12-10T22:45:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-22",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 25,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:45:45+06:00",
+    "received_at": "2026-12-10T22:45:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-23",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 26,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:46:00+06:00",
+    "received_at": "2026-12-10T22:46:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-24",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 27,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:46:15+06:00",
+    "received_at": "2026-12-10T22:46:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-25",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 28,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:46:30+06:00",
+    "received_at": "2026-12-10T22:46:30+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-26",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 29,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:46:45+06:00",
+    "received_at": "2026-12-10T22:46:45+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-27",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 30,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:47:00+06:00",
+    "received_at": "2026-12-10T22:47:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-28",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 31,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:47:15+06:00",
+    "received_at": "2026-12-10T22:47:15+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-29",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 32,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 1,
+    "source": "Employer"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-burst",
+    "seq": 33,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

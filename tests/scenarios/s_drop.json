@@ -1,18 +1,20 @@
 {
- "night": "S-DROP",
- "_about": "seq 3 dropped; seq 4 waits gap_timeout_ms (1500) then runs; late seq 3 gets STALE_SEQ.",
+ "night": "drop",
+ "path": "main",
  "waves": [],
+ "note": "seq 4 dropped: seq 5 waits ~1.5 s; late seq 4 -> 409 STALE_SEQ",
  "deliveries": [
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-DROP",
+    "session_id": "SC-drop",
     "seq": 1,
-    "received_at": "2026-12-10T22:00:00+06:00",
-    "ts": "2026-12-10T22:00:00+06:00",
     "type": "SESSION_START",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
     "config": {
-     "night_start": "2026-12-10T22:00:00+06:00",
-     "night_end": "2026-12-11T04:00:00+06:00",
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T03:30:00+06:00",
      "hold_capacity_per_hour": 5,
      "gap_timeout_ms": 1500,
      "accounts": [
@@ -23,7 +25,7 @@
       }
      ],
      "rules": {
-      "version": "V1",
+      "version": "D-1",
       "default": {
        "decision": "APPROVE",
        "reason": "NONE"
@@ -32,7 +34,6 @@
      }
     }
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "ACK",
@@ -44,26 +45,26 @@
    }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-DROP",
+    "session_id": "SC-drop",
     "seq": 2,
-    "received_at": "2026-12-10T22:10:00+06:00",
-    "ts": "2026-12-10T22:10:00+06:00",
     "type": "LOGIN",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "device_id": "D-1",
     "geo": "Dhaka",
-    "success": false
+    "success": true
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "ACK",
@@ -75,26 +76,26 @@
    }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-DROP",
+    "session_id": "SC-drop",
     "seq": 3,
-    "received_at": "2026-12-10T22:20:00+06:00",
-    "ts": "2026-12-10T22:20:00+06:00",
     "type": "LOGIN",
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "device_id": "D-1",
     "geo": "Dhaka",
     "success": false
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "ACK",
@@ -103,126 +104,125 @@
     ],
     "matched_rules": [],
     "actions": []
-   },
-   "_why": "Dropped by the network: never sent.",
-   "send": false
+   }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-DROP",
+    "session_id": "SC-drop",
     "seq": 4,
-    "received_at": "2026-12-10T22:25:00+06:00",
-    "ts": "2026-12-10T22:25:00+06:00",
     "type": "SIM_SWAP",
+    "ts": "2026-12-10T22:37:00+06:00",
+    "received_at": "2026-12-10T22:37:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     }
    },
-   "wave": "seq",
-   "status": 200,
-   "body": {
-    "decision": "ACK",
-    "reason_codes": [
-     "NONE"
-    ],
-    "matched_rules": [],
-    "actions": []
-   },
-   "_why": "Head seq 3 is missing -> wait 1500 ms, give seq 3 up, process 4."
-  },
-  {
-   "event": {
-    "session_id": "S-DROP",
-    "seq": 3,
-    "received_at": "2026-12-10T22:20:00+06:00",
-    "ts": "2026-12-10T22:20:00+06:00",
-    "type": "LOGIN",
-    "customer": {
-     "id": "C-1",
-     "segment": "SALARIED",
-     "age_band": "26-35",
-     "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
-    },
-    "device_id": "D-1",
-    "geo": "Dhaka",
-    "success": false
-   },
-   "wave": "seq",
    "status": 409,
    "body": {
     "error": "STALE_SEQ"
    },
-   "_why": "Late copy of the given-up seq 3 (sent 2 s later).",
-   "sleep_before_ms": 2000
+   "send": false
   },
   {
-   "event": {
-    "session_id": "S-DROP",
-    "seq": 4,
-    "received_at": "2026-12-10T22:26:00+06:00",
-    "ts": "2026-12-10T22:25:00+06:00",
-    "type": "SIM_SWAP",
-    "customer": {
-     "id": "C-1",
-     "segment": "SALARIED",
-     "age_band": "26-35",
-     "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
-    }
-   },
    "wave": "seq",
-   "status": 200,
-   "body": {
-    "decision": "ACK",
-    "reason_codes": [
-     "NONE"
-    ],
-    "matched_rules": [],
-    "actions": []
-   },
-   "_why": "Duplicate of 4 -> stored ACK."
-  },
-  {
    "event": {
-    "session_id": "S-DROP",
+    "session_id": "SC-drop",
     "seq": 5,
-    "received_at": "2026-12-10T22:30:00+06:00",
-    "ts": "2026-12-10T22:30:00+06:00",
     "type": "TRANSFER",
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:38:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "account_id": "A-1",
+    "amount": 1000,
     "rail": "NPSB",
     "device_id": "D-1",
     "geo": "Dhaka",
     "counterparty": {
-     "account_id": "X-1",
-     "bank": "Eastern Bank",
+     "account_id": "X-9",
+     "bank": "Other Bank",
      "name": "Payee",
-     "first_seen": "2026-01-01"
-    },
-    "amount": 2000,
-    "memo": "rent"
+     "first_seen": null
+    }
    },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000
+   }
+  },
+  {
    "wave": "seq",
+   "event": {
+    "session_id": "SC-drop",
+    "seq": 4,
+    "type": "SIM_SWAP",
+    "ts": "2026-12-10T22:37:00+06:00",
+    "received_at": "2026-12-10T22:37:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    }
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "sleep_before_ms": 4000
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-drop",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:39:00+06:00",
+    "received_at": "2026-12-10T22:39:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
    "status": 200,
    "body": {
     "decision": "APPROVE",
@@ -232,18 +232,91 @@
     "matched_rules": [],
     "actions": [],
     "balance_after": 48000
-   },
-   "_why": "Night continues normally."
+   }
   },
   {
-   "event": {
-    "session_id": "S-DROP",
-    "seq": 6,
-    "received_at": "2026-12-10T22:40:00+06:00",
-    "ts": "2026-12-10T22:40:00+06:00",
-    "type": "SESSION_END"
-   },
    "wave": "seq",
+   "event": {
+    "session_id": "SC-drop",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-drop",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 7,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "Other Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 409,
+   "body": {
+    "error": "PAYLOAD_MISMATCH"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-drop",
+    "seq": 7,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00"
+   },
    "status": 200,
    "body": {
     "decision": "ACK",
