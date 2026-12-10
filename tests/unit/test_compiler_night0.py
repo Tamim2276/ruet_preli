@@ -35,7 +35,7 @@ def _texts():
 
 @pytest.mark.parametrize("rid,text", _texts())
 async def test_night0_exact(rid, text):
-    c = RuleTextCompiler(from_env("PRIMARY"), None, None, cache=CompileCache(path=""), prompt_version="t", budget=15)
+    c = RuleTextCompiler(from_env("PRIMARY"), from_env("SECONDARY"), None, cache=CompileCache(path=""), prompt_version="t", budget=15)
     got = await c.compile_rule(text)
     gold = {"R-ATO-02": ATO2, "R-ATO-03": ATO3}[rid]
     assert json.dumps(got, sort_keys=True) == json.dumps(gold, sort_keys=True)

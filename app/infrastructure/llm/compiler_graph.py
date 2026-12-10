@@ -22,8 +22,11 @@ from .providers import OllamaClient, from_env, hedged
 from .validators import canonical, validate
 
 log = logging.getLogger("compiler")
-RULE_BUDGET_S = float(os.getenv("RULE_BUDGET_S", "5.0"))
+# A compile keeps running after an event's deadline (RulesetHandle shields it), so later events get the rules.
+RULE_BUDGET_S = float(os.getenv("RULE_BUDGET_S", "20.0"))
 MAX_REPAIRS = 2
+HEDGE_DELAY_S = float(os.getenv("HEDGE_DELAY_S", "1.0"))
+CALL_TIMEOUT_S = float(os.getenv("CALL_TIMEOUT_S", "8.0"))
 
 
 class CompileError(Exception):
@@ -75,11 +78,12 @@ class RuleTextCompiler:
         left = s["deadline"] - time.monotonic()
         if left <= 0.2:
             return None
+        left = min(left, CALL_TIMEOUT_S)                    # one slow call must not eat the whole budget
         primary, secondary = client_pair
         self.llm_calls += 1
         try:
             if secondary is not None:
-                return await hedged(primary, secondary, self.system, user, delay=min(2.5, left / 2), timeout=left)
+                return await hedged(primary, secondary, self.system, user, delay=min(HEDGE_DELAY_S, left / 2), timeout=left)
             return await asyncio.wait_for(primary.complete_json(self.system, user, left), left)
         except Exception as e:
             log.warning("llm call failed: %r", e)
@@ -112,7 +116,10 @@ class RuleTextCompiler:
         return {"errors": errs, "result": c if not errs else None}
 
     async def n_repair(self, s: S) -> S:
-        raw = await self._ask((self.primary, None), P.repair_prompt(s["text"], s.get("candidate") or {}, s["errors"]), s)
+        if s.get("candidate") is None:                       # nothing parsed (outage/timeout): plain retry, hedged
+            raw = await self._ask((self.primary, self.secondary), P.user_prompt(s["text"]), s)
+            return {"candidate": self._merge(raw, s["outcome"]), "repairs": s["repairs"] + 1}
+        raw = await self._ask((self.primary, None), P.repair_prompt(s["text"], s["candidate"], s["errors"]), s)
         return {"candidate": self._merge(raw, s["outcome"]) or s.get("candidate"), "repairs": s["repairs"] + 1}
 
     async def n_fallback(self, s: S) -> S:
@@ -125,10 +132,14 @@ class RuleTextCompiler:
         left = s["deadline"] - time.monotonic()
         if left <= 0.2:
             return "done"
-        if s.get("candidate") is not None and s["repairs"] < MAX_REPAIRS and not s["fell_back"] and self.primary:
+        if s.get("candidate") is None and not s["fell_back"] and self.fallback is not None:
+            return "fallback"                                 # outage on primary/secondary: try the third model now
+        if s["repairs"] < MAX_REPAIRS and not s["fell_back"] and self.primary:
             return "repair"
         if not s["fell_back"] and self.fallback is not None:
             return "fallback"
+        if s.get("candidate") is None and s["repairs"] < MAX_REPAIRS + 2 and self.primary:
+            return "repair"                                   # still nothing parsed: keep retrying while time is left
         return "done"
 
     async def run_loop(self, s: S) -> S:
@@ -209,6 +220,13 @@ class RulesetCompiler:
         raw = raw_ruleset or {}
         enabled = self._enabled(raw)
         results = await asyncio.gather(*(self.rules.compile_rule(r["text"]) for r in enabled), return_exceptions=True)
+        failed = [i for i, res in enumerate(results) if isinstance(res, BaseException)]
+        if failed:                                            # provider outage: one more round for the failed rules
+            log.warning("retrying %d failed rule(s) of %s", len(failed), raw.get("version"))
+            again = await asyncio.gather(*(self.rules.compile_rule(enabled[i]["text"]) for i in failed),
+                                         return_exceptions=True)
+            for i, res in zip(failed, again):
+                results[i] = res
         rules = []
         for r, res in zip(enabled, results):
             if isinstance(res, BaseException):
@@ -228,7 +246,7 @@ class RulesetCompiler:
 
 def build_compiler() -> RulesetCompiler:
     primary, secondary = from_env("PRIMARY"), from_env("SECONDARY")
-    fallback = OllamaClient() if os.getenv("OLLAMA_FALLBACK") == "1" else None
+    fallback = from_env("FALLBACK") or (OllamaClient() if os.getenv("OLLAMA_FALLBACK") == "1" else None)
     if primary is None:
         primary, secondary = secondary, None
     if primary is None and fallback is None:

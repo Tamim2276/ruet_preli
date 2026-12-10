@@ -9,6 +9,8 @@ from typing import Protocol
 
 import httpx
 
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
 
 class LLMClient(Protocol):
     name: str
@@ -41,10 +43,18 @@ class OpenAICompatClient:
     async def complete_json(self, system: str, user: str, timeout: float) -> dict:
         body = {"model": self.model, "temperature": 0, "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        r = await self._http.post(f"{self.base_url}/chat/completions", json=body, timeout=timeout,
-                                  headers={"Authorization": f"Bearer {self.api_key}"})
-        r.raise_for_status()
-        return _parse(r.json()["choices"][0]["message"]["content"])
+        loop = asyncio.get_running_loop()
+        end, backoff = loop.time() + timeout, 0.25
+        while True:                                          # retry 429/5xx (e.g. "high demand") inside the budget
+            r = await self._http.post(f"{self.base_url}/chat/completions", json=body,
+                                      timeout=max(0.1, end - loop.time()),
+                                      headers={"Authorization": f"Bearer {self.api_key}"})
+            if r.status_code in RETRY_STATUS and end - loop.time() > backoff + 0.3:
+                await asyncio.sleep(backoff)
+                backoff = min(backoff * 2, 1.0)
+                continue
+            r.raise_for_status()
+            return _parse(r.json()["choices"][0]["message"]["content"])
 
 
 class OllamaClient:
