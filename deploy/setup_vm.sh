@@ -25,6 +25,7 @@ fi
 export UV_PYTHON_INSTALL_DIR=/opt/uv-python
 /usr/local/bin/uv venv -q -p 3.12 --allow-existing "$APP/.venv"
 /usr/local/bin/uv pip install -q -p "$APP/.venv/bin/python" -r "$APP/requirements.txt"
+mkdir -p /opt/uv-python
 chown -R nightwatch:nightwatch "$APP" /opt/uv-python
 
 install -m 644 "$APP/deploy/nightwatch.service" /etc/systemd/system/nightwatch.service
@@ -37,7 +38,7 @@ ln -sf /etc/nginx/sites-available/nightwatch /etc/nginx/sites-enabled/nightwatch
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 
-if command -v ufw >/dev/null && ufw status | grep -q active; then
+if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 'Nginx Full'; ufw allow OpenSSH
 fi
 
