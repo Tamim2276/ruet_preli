@@ -120,3 +120,13 @@ def test_env_file_loader(tmp_path, monkeypatch):
     assert (os.environ["NW_T_A"], os.environ["NW_T_B"], os.getenv("NW_T_C"), os.environ["NW_T_D"]) == ("1", "two", None, "real")
     for k in ("NW_T_A", "NW_T_B"):
         monkeypatch.delenv(k)
+
+
+async def test_race_skips_failing_and_slow_providers():
+    from app.infrastructure.llm.providers import race
+    slow = FakeLLM(GOLD, delay=5)                               # like a model stuck retrying 503s
+    broken = FakeLLM(RuntimeError("403 key limit"))             # fails at once
+    good = FakeLLM({"ok": 1}, delay=0.05)
+    t0 = time.perf_counter()
+    assert await race([slow, broken, good], "s", "u", delay=0.2, timeout=3) == {"ok": 1}
+    assert time.perf_counter() - t0 < 0.6 and good.calls == 1
