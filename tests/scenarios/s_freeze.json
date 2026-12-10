@@ -1,18 +1,20 @@
 {
- "night": "S-FRZ",
- "_about": "DECLINE rule with freeze; later money-out on that account is ACCOUNT_FROZEN; money-in still credits.",
+ "night": "freeze",
+ "path": "main",
  "waves": [],
+ "note": "NEEDS the real compiler + evaluator: confirmed fraud payee -> DECLINE + FREEZE",
  "deliveries": [
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-FRZ",
+    "session_id": "SC-freeze",
     "seq": 1,
-    "received_at": "2026-12-10T22:00:00+06:00",
-    "ts": "2026-12-10T22:00:00+06:00",
     "type": "SESSION_START",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
     "config": {
-     "night_start": "2026-12-10T22:00:00+06:00",
-     "night_end": "2026-12-11T04:00:00+06:00",
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T03:30:00+06:00",
      "hold_capacity_per_hour": 5,
      "gap_timeout_ms": 1500,
      "accounts": [
@@ -20,15 +22,10 @@
        "account_id": "A-1",
        "customer_id": "C-1",
        "balance": 100000
-      },
-      {
-       "account_id": "A-2",
-       "customer_id": "C-2",
-       "balance": 50000
       }
      ],
      "rules": {
-      "version": "V1",
+      "version": "F-1",
       "default": {
        "decision": "APPROVE",
        "reason": "NONE"
@@ -38,13 +35,12 @@
         "id": "R-MULE-01",
         "priority": 10,
         "enabled": true,
-        "text": "If the amount is 20000 Taka or more, decline it as mule activity, freeze the account, and don't check any further rules."
+        "text": "If the bank's analysts have confirmed the payee as a fraudster, decline it as mule activity, freeze the account, and don't check any further rules."
        }
       ]
      }
     }
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "ACK",
@@ -53,39 +49,37 @@
     ],
     "matched_rules": [],
     "actions": []
-   },
-   "_why": "Rule compiles to event.amount gte 20000 -> DECLINE MULE_ACTIVITY, freeze, stop."
+   }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-FRZ",
+    "session_id": "SC-freeze",
     "seq": 2,
-    "received_at": "2026-12-10T22:10:00+06:00",
-    "ts": "2026-12-10T22:10:00+06:00",
     "type": "TRANSFER",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "account_id": "A-1",
+    "amount": 100,
     "rail": "NPSB",
     "device_id": "D-1",
     "geo": "Dhaka",
     "counterparty": {
-     "account_id": "X-1",
-     "bank": "Eastern Bank",
+     "account_id": "X-BAD",
+     "bank": "Other Bank",
      "name": "Payee",
-     "first_seen": "2026-01-01"
-    },
-    "amount": 5000,
-    "memo": "rent"
+     "first_seen": null
+    }
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "APPROVE",
@@ -94,40 +88,62 @@
     ],
     "matched_rules": [],
     "actions": [],
-    "balance_after": 95000
-   },
-   "_why": "5000 < 20000: no match, default APPROVE."
+    "balance_after": 99900,
+    "facts": {
+     "counterparty.confirmed_fraud": false
+    }
+   }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-FRZ",
+    "session_id": "SC-freeze",
     "seq": 3,
-    "received_at": "2026-12-10T22:20:00+06:00",
-    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:36:00+06:00",
+    "received_at": "2026-12-10T22:36:00+06:00",
+    "ref_seq": 2,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "SC-freeze",
+    "seq": 4,
     "type": "TRANSFER",
+    "ts": "2026-12-10T22:37:00+06:00",
+    "received_at": "2026-12-10T22:37:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "account_id": "A-1",
+    "amount": 200,
     "rail": "NPSB",
     "device_id": "D-1",
     "geo": "Dhaka",
     "counterparty": {
-     "account_id": "X-1",
-     "bank": "Eastern Bank",
+     "account_id": "X-BAD",
+     "bank": "Other Bank",
      "name": "Payee",
-     "first_seen": "2026-01-01"
-    },
-    "amount": 25000,
-    "memo": "rent"
+     "first_seen": null
+    }
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "DECLINE",
@@ -143,40 +159,41 @@
       "account_id": "A-1"
      }
     ],
-    "balance_after": 95000
-   },
-   "_why": "Matches; final DECLINE with freeze -> actions [FREEZE], no debit. facts: event.* only, so none echoed."
+    "balance_after": 99900,
+    "facts": {
+     "counterparty.confirmed_fraud": true
+    }
+   }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-FRZ",
-    "seq": 4,
-    "received_at": "2026-12-10T22:30:00+06:00",
-    "ts": "2026-12-10T22:30:00+06:00",
+    "session_id": "SC-freeze",
+    "seq": 5,
     "type": "TRANSFER",
+    "ts": "2026-12-10T22:38:00+06:00",
+    "received_at": "2026-12-10T22:38:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "account_id": "A-1",
+    "amount": 50,
     "rail": "NPSB",
     "device_id": "D-1",
     "geo": "Dhaka",
     "counterparty": {
-     "account_id": "X-1",
-     "bank": "Eastern Bank",
+     "account_id": "X-OK",
+     "bank": "Other Bank",
      "name": "Payee",
-     "first_seen": "2026-01-01"
-    },
-    "amount": 100,
-    "memo": "rent"
+     "first_seen": null
+    }
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "DECLINE",
@@ -185,73 +202,30 @@
     ],
     "matched_rules": [],
     "actions": [],
-    "balance_after": 95000
-   },
-   "_why": "Step 2: frozen account declines every later money-out, matched [] actions []."
+    "balance_after": 99900
+   }
   },
   {
+   "wave": "seq",
    "event": {
-    "session_id": "S-FRZ",
-    "seq": 5,
-    "received_at": "2026-12-10T22:40:00+06:00",
-    "ts": "2026-12-10T22:40:00+06:00",
+    "session_id": "SC-freeze",
+    "seq": 6,
     "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T22:39:00+06:00",
+    "received_at": "2026-12-10T22:39:00+06:00",
     "customer": {
      "id": "C-1",
      "segment": "SALARIED",
      "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
      "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
+     "home_geo": "Dhaka"
     },
     "account_id": "A-1",
-    "amount": 30000,
-    "source": "ACME Ltd"
-   },
-   "wave": "seq",
-   "status": 200,
-   "body": {
-    "decision": "APPROVE",
-    "reason_codes": [
-     "NONE"
-    ],
-    "matched_rules": [],
-    "actions": [],
-    "balance_after": 125000
-   },
-   "_why": "Money-in is credited even into a frozen account."
-  },
-  {
-   "event": {
-    "session_id": "S-FRZ",
-    "seq": 6,
-    "received_at": "2026-12-10T22:50:00+06:00",
-    "ts": "2026-12-10T22:50:00+06:00",
-    "type": "TRANSFER",
-    "customer": {
-     "id": "C-2",
-     "segment": "SALARIED",
-     "age_band": "26-35",
-     "avg_monthly_out": 30000,
-     "home_geo": "Dhaka",
-     "account_age_days": 900,
-     "last_active_days": 1
-    },
-    "account_id": "A-2",
-    "rail": "NPSB",
-    "device_id": "D-1",
-    "geo": "Dhaka",
-    "counterparty": {
-     "account_id": "X-1",
-     "bank": "Eastern Bank",
-     "name": "Payee",
-     "first_seen": "2026-01-01"
-    },
     "amount": 1000,
-    "memo": "rent"
+    "source": "Employer"
    },
-   "wave": "seq",
    "status": 200,
    "body": {
     "decision": "APPROVE",
@@ -260,19 +234,18 @@
     ],
     "matched_rules": [],
     "actions": [],
-    "balance_after": 49000
-   },
-   "_why": "Freeze is per account; A-2 unaffected."
+    "balance_after": 100900
+   }
   },
   {
-   "event": {
-    "session_id": "S-FRZ",
-    "seq": 7,
-    "received_at": "2026-12-10T23:00:00+06:00",
-    "ts": "2026-12-10T23:00:00+06:00",
-    "type": "SESSION_END"
-   },
    "wave": "seq",
+   "event": {
+    "session_id": "SC-freeze",
+    "seq": 7,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00"
+   },
    "status": 200,
    "body": {
     "decision": "ACK",
