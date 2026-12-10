@@ -1,0 +1,18 @@
+[Unit]
+Description=Night Watch rule engine (uvicorn, 1 worker)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nightwatch
+WorkingDirectory=/opt/nightwatch
+EnvironmentFile=-/opt/nightwatch/.env
+# Exactly one worker: all night state lives in this process's memory.
+ExecStart=/opt/nightwatch/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --loop uvloop --http httptools --no-access-log --timeout-keep-alive 75
+Restart=always
+RestartSec=1
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
