@@ -66,11 +66,23 @@ def test_combine_severity_dedupe_none():
     ev = Evaluator("severity")
     out = ev.decide(RS(R("a", 1, T, "APPROVE", "NONE"), R("b", 2, T, "HOLD", "MULE_ACTIVITY"),
                        R("c", 3, T, "DECLINE", "MULE_ACTIVITY"), R("d", 4, T, "HOLD", "CARD_TESTING")), F())
-    assert (out.decision, out.reason_codes) == ("DECLINE", ["MULE_ACTIVITY", "CARD_TESTING"])
+    assert (out.decision, out.reason_codes) == ("DECLINE", ["MULE_ACTIVITY"])    # only the winning decision's reasons
+    assert out.matched_rules == ["a", "b", "c", "d"]                                # every matched rule is still listed
     out = ev.decide(RS(R("a", 1, T, "APPROVE", "NONE")), F())
     assert (out.decision, out.reason_codes) == ("APPROVE", ["NONE"])
     first = Evaluator("first").decide(RS(R("a", 1, T, "HOLD", "NONE"), R("b", 2, T, "DECLINE", "CARD_TESTING")), F())
     assert first.decision == "HOLD"
+
+
+def test_reasons_only_from_winning_decision():
+    out = Evaluator("severity").decide(RS(R("A", 1, T, "HOLD", "ACCOUNT_TAKEOVER"),
+                                          R("B", 2, T, "DECLINE", "MULE_ACTIVITY")), F())
+    assert (out.decision, out.reason_codes, out.matched_rules) == ("DECLINE", ["MULE_ACTIVITY"], ["A", "B"])
+    out = Evaluator("severity").decide(RS(R("A", 1, T, "HOLD", "CARD_TESTING"), R("B", 2, T, "DECLINE", "NONE"),
+                                          R("C", 3, T, "DECLINE", "MULE_ACTIVITY"), R("D", 4, T, "DECLINE", "MULE_ACTIVITY")), F())
+    assert (out.decision, out.reason_codes) == ("DECLINE", ["MULE_ACTIVITY"])
+    out = Evaluator("severity").decide(RS(R("A", 1, T, "HOLD", "CARD_TESTING"), R("B", 2, T, "DECLINE", "NONE")), F())
+    assert (out.decision, out.reason_codes) == ("DECLINE", ["NONE"])                # winning rules only say NONE
 
 
 def test_default_and_freeze():

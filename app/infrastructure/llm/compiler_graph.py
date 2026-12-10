@@ -18,7 +18,8 @@ from app.domain.rules.evaluator import ruleset_fact_keywords
 from . import prompt as P
 from .cache import CompileCache, cache_key
 from .outcome import parse_outcome
-from .providers import OllamaClient, from_env, hedged
+from .env import load_env
+from .providers import OllamaClient, from_env, race
 from .validators import canonical, validate
 
 log = logging.getLogger("compiler")
@@ -74,20 +75,20 @@ class RuleTextCompiler:
     async def n_outcome(self, s: S) -> S:
         return {"outcome": parse_outcome(s["text"]), "errors": [], "repairs": 0, "fell_back": False, "candidate": None}
 
-    async def _ask(self, client_pair, user: str, s: S) -> dict | None:
+    async def _ask(self, clients: list, user: str, s: S) -> dict | None:
         left = s["deadline"] - time.monotonic()
         if left <= 0.2:
             return None
         left = min(left, CALL_TIMEOUT_S)                    # one slow call must not eat the whole budget
-        primary, secondary = client_pair
         self.llm_calls += 1
         try:
-            if secondary is not None:
-                return await hedged(primary, secondary, self.system, user, delay=min(HEDGE_DELAY_S, left / 2), timeout=left)
-            return await asyncio.wait_for(primary.complete_json(self.system, user, left), left)
+            return await race(clients, self.system, user, delay=min(HEDGE_DELAY_S, left / 2), timeout=left)
         except Exception as e:
             log.warning("llm call failed: %r", e)
             return None
+
+    def _all(self) -> list:
+        return [c for c in (self.primary, self.secondary, self.fallback) if c is not None]
 
     def _merge(self, cand: dict | None, outcome: dict) -> dict | None:
         cand = _normalize(cand)
@@ -103,9 +104,9 @@ class RuleTextCompiler:
         return cand
 
     async def n_llm(self, s: S) -> S:
-        if self.primary is None:
-            return {"candidate": None, "errors": ["no primary LLM configured"]}
-        raw = await self._ask((self.primary, self.secondary), P.user_prompt(s["text"]), s)
+        if not self._all():
+            return {"candidate": None, "errors": ["no LLM configured"]}
+        raw = await self._ask(self._all(), P.user_prompt(s["text"]), s)
         return {"candidate": self._merge(raw, s["outcome"])}
 
     async def n_validate(self, s: S) -> S:
@@ -117,13 +118,13 @@ class RuleTextCompiler:
 
     async def n_repair(self, s: S) -> S:
         if s.get("candidate") is None:                       # nothing parsed (outage/timeout): plain retry, hedged
-            raw = await self._ask((self.primary, self.secondary), P.user_prompt(s["text"]), s)
+            raw = await self._ask(self._all(), P.user_prompt(s["text"]), s)
             return {"candidate": self._merge(raw, s["outcome"]), "repairs": s["repairs"] + 1}
-        raw = await self._ask((self.primary, None), P.repair_prompt(s["text"], s["candidate"], s["errors"]), s)
+        raw = await self._ask(self._all(), P.repair_prompt(s["text"], s["candidate"], s["errors"]), s)
         return {"candidate": self._merge(raw, s["outcome"]) or s.get("candidate"), "repairs": s["repairs"] + 1}
 
     async def n_fallback(self, s: S) -> S:
-        raw = await self._ask((self.fallback, None), P.user_prompt(s["text"]), s)
+        raw = await self._ask([self.fallback], P.user_prompt(s["text"]), s)
         return {"candidate": self._merge(raw, s["outcome"]), "fell_back": True}
 
     def route(self, s: S) -> str:
@@ -245,6 +246,7 @@ class RulesetCompiler:
 
 
 def build_compiler() -> RulesetCompiler:
+    load_env()                                               # .env (local) / EnvironmentFile (server)
     primary, secondary = from_env("PRIMARY"), from_env("SECONDARY")
     fallback = from_env("FALLBACK") or (OllamaClient() if os.getenv("OLLAMA_FALLBACK") == "1" else None)
     if primary is None:

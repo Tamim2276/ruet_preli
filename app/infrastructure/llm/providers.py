@@ -9,6 +9,8 @@ from typing import Protocol
 
 import httpx
 
+from .env import load_env
+
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -74,7 +76,9 @@ class OllamaClient:
 
 
 def from_env(slot: str) -> OpenAICompatClient | None:
-    """slot = PRIMARY | SECONDARY. Accepts LLM_<slot>_API_KEY or LLM_<slot>_KEY; <slot>_MODEL or LLM_<slot>_MODEL."""
+    """slot = PRIMARY | SECONDARY | FALLBACK. Settings come from the environment or the .env file.
+    Accepts LLM_<slot>_API_KEY or LLM_<slot>_KEY; <slot>_MODEL or LLM_<slot>_MODEL; LLM_<slot>_BASE_URL."""
+    load_env()
     key = _env(f"LLM_{slot}_API_KEY", f"LLM_{slot}_KEY")
     model = _env(f"LLM_{slot}_MODEL", f"{slot}_MODEL")
     if not key or not model:
@@ -83,32 +87,45 @@ def from_env(slot: str) -> OpenAICompatClient | None:
     return OpenAICompatClient(base, key, model, name=f"{slot.lower()}:{model}")
 
 
-async def hedged(primary: LLMClient, secondary: LLMClient | None, system: str, user: str,
-                 delay: float = 2.5, timeout: float = 5.0) -> dict:
-    """Start primary; if no answer after `delay`, also start secondary. First result that parses wins."""
-    tasks = [asyncio.ensure_future(primary.complete_json(system, user, timeout))]
-    errors = []
+async def race(clients: list, system: str, user: str, delay: float = 1.0, timeout: float = 5.0) -> dict:
+    """Hedged requests over several providers: start clients[0]; start the next one after `delay`, or at once when a
+    running one fails. The first answer that parses wins; the others are cancelled."""
+    clients = [c for c in clients if c is not None]
+    if not clients:
+        raise RuntimeError("no LLM client")
+    loop = asyncio.get_running_loop()
+    end = loop.time() + timeout
+    queue, running, errors = list(clients), set(), []
+
+    def launch():
+        c = queue.pop(0)
+        running.add(asyncio.ensure_future(c.complete_json(system, user, max(0.5, end - loop.time()))))
+
+    launch()
     try:
-        done, _ = await asyncio.wait(tasks, timeout=delay)
-        if not done and secondary is not None:
-            tasks.append(asyncio.ensure_future(secondary.complete_json(system, user, max(0.5, timeout - delay))))
-        pending = set(tasks)
-        loop = asyncio.get_running_loop()
-        end = loop.time() + timeout
-        while pending:
-            done, pending = await asyncio.wait(pending, timeout=max(0.0, end - loop.time()),
-                                               return_when=asyncio.FIRST_COMPLETED)
-            if not done:
+        while running:
+            left = end - loop.time()
+            if left <= 0:
                 break
+            done, _ = await asyncio.wait(running, timeout=min(left, delay) if queue else left,
+                                         return_when=asyncio.FIRST_COMPLETED)
+            if not done:
+                if queue:
+                    launch()                                  # hedge: nobody answered within `delay`
+                continue
             for t in done:
+                running.discard(t)
                 if t.exception() is None:
                     return t.result()
                 errors.append(t.exception())
-            if not pending and secondary is not None and len(tasks) == 1:
-                tasks.append(asyncio.ensure_future(secondary.complete_json(system, user, max(0.5, end - loop.time()))))
-                pending = {tasks[-1]}
+            if queue:
+                launch()                                      # a provider failed: try the next one right away
         raise TimeoutError(f"no LLM answer: {errors!r}")
     finally:
-        for t in tasks:
-            if not t.done():
-                t.cancel()
+        for t in running:
+            t.cancel()
+
+
+async def hedged(primary: LLMClient, secondary: LLMClient | None, system: str, user: str,
+                 delay: float = 2.5, timeout: float = 5.0) -> dict:
+    return await race([primary, secondary], system, user, delay, timeout)

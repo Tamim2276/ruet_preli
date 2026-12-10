@@ -107,3 +107,26 @@ def test_build_compiler_without_keys(monkeypatch):
         if k.startswith(("LLM_", "PRIMARY_", "SECONDARY_")):
             monkeypatch.delenv(k)
     assert build_compiler() is not None
+
+
+def test_env_file_loader(tmp_path, monkeypatch):
+    from app.infrastructure.llm.env import load_env
+    f = tmp_path / ".env"
+    f.write_text('# c\nNW_T_A=1\nexport NW_T_B="two"\nNW_T_C=\nNW_T_D=file\n', encoding="utf-8")
+    monkeypatch.setenv("NW_T_D", "real")
+    monkeypatch.delenv("NW_T_A", raising=False); monkeypatch.delenv("NW_T_B", raising=False)
+    assert load_env(f) == {}                                  # skipped under pytest unless forced
+    load_env(f, force=True)
+    assert (os.environ["NW_T_A"], os.environ["NW_T_B"], os.getenv("NW_T_C"), os.environ["NW_T_D"]) == ("1", "two", None, "real")
+    for k in ("NW_T_A", "NW_T_B"):
+        monkeypatch.delenv(k)
+
+
+async def test_race_skips_failing_and_slow_providers():
+    from app.infrastructure.llm.providers import race
+    slow = FakeLLM(GOLD, delay=5)                               # like a model stuck retrying 503s
+    broken = FakeLLM(RuntimeError("403 key limit"))             # fails at once
+    good = FakeLLM({"ok": 1}, delay=0.05)
+    t0 = time.perf_counter()
+    assert await race([slow, broken, good], "s", "u", delay=0.2, timeout=3) == {"ok": 1}
+    assert time.perf_counter() - t0 < 0.6 and good.calls == 1
