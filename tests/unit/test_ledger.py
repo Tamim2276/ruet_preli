@@ -223,3 +223,22 @@ async def test_safe_fallback_money(env):
     p, _, s, _ = env
     r = p.safe_fallback(s, transfer(2, 10))
     assert r.body["decision"] == "APPROVE" and r.body["balance_after"] == 100000
+
+
+async def test_slow_ruleset_stops_before_deadline(env):
+    """A ruleset still compiling at the deadline: the pipeline answers (with the fallback ruleset) before
+    the request deadline, so the stored reply is the one returned."""
+    import asyncio
+
+    p, eng, s, _ = env
+
+    class SlowHandle:
+        async def get(self, deadline):
+            await asyncio.sleep(max(0.0, deadline - time.monotonic()))
+            return RS
+
+    s.ruleset = SlowHandle()
+    t = time.monotonic()
+    r = await p.process(s, transfer(2, 100), t + 1.0)
+    assert r.status == 200 and r.body["decision"] == "APPROVE"
+    assert time.monotonic() - t < 1.0 - 0.3

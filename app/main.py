@@ -14,6 +14,27 @@ import importlib
 import logging
 import os
 import time
+from pathlib import Path
+
+
+def _load_dotenv(path: Path) -> None:
+    """Minimal .env loader (KEY=VALUE lines). Real environment variables win. Runs before app imports,
+    because some modules read settings at import time."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+
+
+_load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 import orjson
 from fastapi import FastAPI, Request

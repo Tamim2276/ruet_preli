@@ -23,6 +23,9 @@ from .ledger import Hold, SessionState
 log = logging.getLogger("pipeline")
 DHAKA = timezone(timedelta(hours=6))
 START_COMPILE_BUDGET_S = 6.0
+# Stop waiting for a compiling ruleset this long before the request deadline, so the pipeline's own
+# answer (stored for duplicates) is always the one returned, never the actor's timeout fallback.
+RULES_WAIT_MARGIN_S = 0.5
 
 
 def default_explain(ev: Event, decision: str, reasons: list, matched: list, facts: dict | None) -> str:
@@ -102,7 +105,7 @@ class DecisionPipeline:
     async def _ruleset(self, s: SessionState, deadline: float) -> CompiledRuleset:
         try:
             if s.ruleset is not None:
-                rs = await s.ruleset.get(deadline)
+                rs = await s.ruleset.get(deadline - RULES_WAIT_MARGIN_S)
                 if rs is not None:
                     return rs
         except Exception:

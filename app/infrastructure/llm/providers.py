@@ -79,6 +79,10 @@ def from_env(slot: str) -> OpenAICompatClient | None:
     model = _env(f"LLM_{slot}_MODEL", f"{slot}_MODEL")
     if not key or not model:
         return None
+    provider = (_env(f"LLM_{slot}_PROVIDER", default="") or "").lower()
+    if provider == "gemini_live" or (not provider and model.endswith("-live")):
+        from .gemini_live import GeminiLiveClient           # audio-only Live model, text via transcript
+        return GeminiLiveClient(key, model, name=f"{slot.lower()}:{model}")
     base = _env(f"LLM_{slot}_BASE_URL", default="https://api.openai.com/v1")
     return OpenAICompatClient(base, key, model, name=f"{slot.lower()}:{model}")
 
