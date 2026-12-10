@@ -215,3 +215,9 @@ def test_payload_hash_key_order():
     a = ev(6)
     b = dict(reversed(list(a.items())))
     assert ok(a).payload_hash == ok(b).payload_hash
+
+
+def test_unknown_session_wins_over_bad_fields():
+    e = {"session_id": "NOPE", "seq": 2, "type": "SIM_SWAP", "ts": "2026-12-10T22:40:00+06:00",
+         "received_at": "x", "customer": {"id": "C-1"}}
+    assert code(e) == "UNKNOWN_SESSION"
