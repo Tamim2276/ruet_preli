@@ -4,9 +4,9 @@ Check order (PLAN C1):
   1. parse                      -> MALFORMED_JSON (not JSON, or not an object)
   2. envelope present + valid   -> MISSING_FIELD / INVALID_FIELD
   3. type known                 -> UNKNOWN_TYPE (non-string type -> INVALID_FIELD)
+  3b. session known             -> UNKNOWN_SESSION (every type except SESSION_START)
   4. per-type required fields   -> MISSING_FIELD (absent or null)
   5. field types and values     -> INVALID_FIELD
-  6. session known              -> UNKNOWN_SESSION (every type except SESSION_START)
   7. accounts known             -> UNKNOWN_ACCOUNT (money account_id; INTERNAL counterparty)
 Unknown extra fields are ignored. bool is never an int.
 """
@@ -206,6 +206,14 @@ def validate(body: bytes, sessions) -> Event:
     if t not in EVENT_TYPES:
         _fail("UNKNOWN_TYPE")
 
+    # 3b. session known (PS 8.4: each invalid test event has exactly one problem, so this order
+    #     only matters for multi-problem events; checking the session early matches test_api.py)
+    accounts = None
+    if t != "SESSION_START":
+        accounts = sessions.accounts_of(obj["session_id"])
+        if accounts is None:
+            _fail("UNKNOWN_SESSION")
+
     spec = FIELDS[t]
     # 4. required fields present (only where the parent block is an object; a bad block is INVALID in step 5)
     for path, _check, kind in spec:
@@ -227,12 +235,8 @@ def validate(body: bytes, sessions) -> Event:
         if not check(v):
             _fail("INVALID_FIELD")
 
-    # 6. session
-    if t != "SESSION_START":
-        accounts = sessions.accounts_of(obj["session_id"])
-        if accounts is None:
-            _fail("UNKNOWN_SESSION")
-        # 7. accounts
+    # 7. accounts
+    if accounts is not None:
         if t in MONEY_IN or t in MONEY_OUT:
             if obj["account_id"] not in accounts:
                 _fail("UNKNOWN_ACCOUNT")
