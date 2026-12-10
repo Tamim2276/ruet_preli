@@ -4,3 +4,4 @@ orjson
 httpx
 pytest
 pytest-asyncio
+langgraph
