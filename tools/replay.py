@@ -83,6 +83,7 @@ async def run(base_url: str, path: str, stagger_ms: int, verbose: bool) -> int:
     night = json.load(open(path, encoding="utf-8"))
     deliveries = night["deliveries"]
     waves = night.get("waves", [])
+    stagger_ms = night.get("stagger_ms", stagger_ms)       # a night file may set its own stagger
     run_id = uuid.uuid4().hex[:8]
     url = base_url.rstrip("/") + "/decide"
     results: list[tuple[dict, int, object, float]] = []
