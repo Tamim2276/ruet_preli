@@ -1,18 +1,63 @@
-"""Composition root: builds the FastAPI app. /decide parses the raw body itself (never 422)."""
+"""Composition root: builds the objects, wires them and creates the FastAPI app.
+
+Teammates' modules are loaded by these exact names; until one exists, a stand-in from
+app/application/interim.py is used and a WARNING is logged at startup:
+  app.domain.validation.validate(body: bytes, sessions) -> Event          (Arif)
+  app.domain.facts.fact_source.FeatureEngine()  .facts_for(ev, history, ledger) -> FactSource  (Arif)
+  app.domain.rules.evaluator.Evaluator(combine=...)  .decide(rs, facts) -> RuleOutcome          (Alif)
+  app.infrastructure.llm.compiler_graph.build_compiler() -> RuleCompiler  (async compile, prefetch) (Alif)
+  app.domain.explain.explain(ev, decision, reasons, matched, facts) -> str (Alif)
+"""
 from __future__ import annotations
+
+import importlib
+import logging
+import os
+import time
 
 import orjson
 from fastapi import FastAPI, Request
 from fastapi.responses import Response
 
-from app.api.replies import ACK, Reply
+from app.api.replies import Reply
+from app.application import interim
+from app.application.handle_event import HandleEvent
+from app.application.ruleset_handle import HandleFactory
+from app.application.session_registry import SessionRegistry
+from app.domain.pipeline import DecisionPipeline, default_explain
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("main")
+reqlog = logging.getLogger("req")
+
+
+def _load(module: str, name: str, fallback):
+    try:
+        obj = getattr(importlib.import_module(module), name)
+        log.info("using %s.%s", module, name)
+        return obj
+    except (ImportError, AttributeError) as e:
+        log.warning("STAND-IN for %s.%s (%s)", module, name, e)
+        return fallback
+
+
+validate = _load("app.domain.validation", "validate", interim.validate)
+features = _load("app.domain.facts.fact_source", "FeatureEngine", interim.NullFeatures)()
+_Evaluator = _load("app.domain.rules.evaluator", "Evaluator", None)
+engine = _Evaluator(combine=os.getenv("COMBINE", "severity")) if _Evaluator else interim.DefaultEngine()
+build_compiler = _load("app.infrastructure.llm.compiler_graph", "build_compiler", interim.DefaultOnlyCompiler)
+explain = _load("app.domain.explain", "explain", default_explain)
+
+handles = HandleFactory(build_compiler())
+pipeline = DecisionPipeline(features, engine, handles, explain)
+registry = SessionRegistry(pipeline)
+handle_event = HandleEvent(validate, registry, handles)
 
 app = FastAPI(title="Night Watch")
 
 
 def _json(reply: Reply) -> Response:
-    return Response(content=orjson.dumps(reply.body), status_code=reply.status,
-                    media_type="application/json")
+    return Response(content=orjson.dumps(reply.body), status_code=reply.status, media_type="application/json")
 
 
 @app.get("/health")
@@ -22,11 +67,12 @@ async def health() -> Response:
 
 @app.post("/decide")
 async def decide(request: Request) -> Response:
+    t0 = time.monotonic()
     body = await request.body()
-    try:
-        data = orjson.loads(body)
-    except orjson.JSONDecodeError:
-        return _json(Reply.error(400, "MALFORMED_JSON"))
-    if not isinstance(data, dict):
-        return _json(Reply.error(400, "MALFORMED_JSON"))
-    return _json(Reply.ok(ACK()))  # R1 stub; replaced by HandleEvent in R5
+    reply, ev = await handle_event(body)
+    reqlog.info(orjson.dumps({
+        "session_id": ev.session_id if ev else None, "seq": ev.seq if ev else None,
+        "type": ev.type if ev else None, "status": reply.status,
+        "decision": reply.body.get("decision") or reply.body.get("error"),
+        "latency_ms": round((time.monotonic() - t0) * 1000, 1)}).decode())
+    return _json(reply)
