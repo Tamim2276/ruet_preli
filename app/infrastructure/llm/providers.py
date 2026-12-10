@@ -9,6 +9,8 @@ from typing import Protocol
 
 import httpx
 
+from .env import load_env
+
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -74,7 +76,9 @@ class OllamaClient:
 
 
 def from_env(slot: str) -> OpenAICompatClient | None:
-    """slot = PRIMARY | SECONDARY. Accepts LLM_<slot>_API_KEY or LLM_<slot>_KEY; <slot>_MODEL or LLM_<slot>_MODEL."""
+    """slot = PRIMARY | SECONDARY | FALLBACK. Settings come from the environment or the .env file.
+    Accepts LLM_<slot>_API_KEY or LLM_<slot>_KEY; <slot>_MODEL or LLM_<slot>_MODEL; LLM_<slot>_BASE_URL."""
+    load_env()
     key = _env(f"LLM_{slot}_API_KEY", f"LLM_{slot}_KEY")
     model = _env(f"LLM_{slot}_MODEL", f"{slot}_MODEL")
     if not key or not model:

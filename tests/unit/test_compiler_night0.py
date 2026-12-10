@@ -9,8 +9,18 @@ from app.infrastructure.llm.cache import CompileCache
 from app.infrastructure.llm.compiler_graph import RuleTextCompiler
 from app.infrastructure.llm.providers import from_env
 
+from app.infrastructure.llm.env import load_env
+
+load_env(force=True)
 pytestmark = [pytest.mark.llm,
               pytest.mark.skipif(not (os.getenv("LLM_PRIMARY_KEY") or os.getenv("LLM_PRIMARY_API_KEY")), reason="no LLM key")]
+
+
+@pytest.fixture(autouse=True)
+def _only_with_m_llm(request):
+    """Network tests run only with `pytest -m llm`; plain `pytest -q` stays offline."""
+    if "llm" not in (request.config.getoption("-m") or ""):
+        pytest.skip("real-LLM test: run with pytest -m llm")
 
 N0 = json.loads(Path("tests/scenarios/night0.json").read_text(encoding="utf-8"))
 ATO2 = {"when": {"all": [{"fact": "f.mins_since_sim_swap", "op": "lte", "value": 60},

@@ -18,6 +18,7 @@ from app.domain.rules.evaluator import ruleset_fact_keywords
 from . import prompt as P
 from .cache import CompileCache, cache_key
 from .outcome import parse_outcome
+from .env import load_env
 from .providers import OllamaClient, from_env, hedged
 from .validators import canonical, validate
 
@@ -245,6 +246,7 @@ class RulesetCompiler:
 
 
 def build_compiler() -> RulesetCompiler:
+    load_env()                                               # .env (local) / EnvironmentFile (server)
     primary, secondary = from_env("PRIMARY"), from_env("SECONDARY")
     fallback = from_env("FALLBACK") or (OllamaClient() if os.getenv("OLLAMA_FALLBACK") == "1" else None)
     if primary is None:
