@@ -11,7 +11,7 @@ nights to `POST /decide`. For every event the service:
 4. answers synchronously, within 8 s, with the single correct response.
 
 - **Live base URL:** `https://nightwatch.cse-app.me` (`GET /health` → `{"status":"ok"}`)
-- **Video:** `<VIDEO_LINK>`
+- **Video:** https://www.youtube.com/watch?v=iXgKhqCSZOo
 
 The only AI in the system is the English → rule-JSON compiler. There is no fraud model and no
 fraud check of our own: the score is only right when the official rules are applied exactly.
